@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FitWay</string>
+
+    <string name="environment_home">Casa</string>
+    <string name="environment_gym">Academia</string>
+    <string name="environment_outdoor">Ao ar livre</string>
+    <string name="environment_work">Trabalho</string>
+
+    <string name="level_beginner">Iniciante</string>
+    <string name="level_intermediate">Intermediário</string>
+    <string name="level_advanced">Experiente</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_explore">Pesquisar</string>
+    <string name="tab_activity">Ajustes</string>
+    <string name="tab_profile">Perfil</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_play">Reproduzir %1$s</string>
+
+    <string name="percent">%1$d%%</string>
+    <string name="kcal_value">%1$d Kcal</string>
+    <string name="kcal_value_lower">%1$d kcal</string>
+    <string name="minutes_value">%1$d Min</string>
+    <string name="minutes_value_lower">%1$d min</string>
+    <string name="stat_time">Tempo</string>
+    <string name="stat_calories">Calorias</string>
+    <string name="start_workout">Começar treino</string>
+
+    <string name="onboarding_title">Sua Saúde Sempre Em Primeiro Lugar</string>
+    <string name="onboarding_subtitle">Comece a sua jornada aqui</string>
+    <string name="onboarding_start">Comece já</string>
+
+    <string name="home_greeting">Good Morning!</string>
+    <string name="home_search">Pesquisar</string>
+    <string name="home_trending">Em Alta 🔥</string>
+    <string name="home_today_plan">Treino de hoje</string>
+
+    <string name="explore_see_more">Veja mais</string>
+    <string name="explore_best_for_you">Melhor para Você</string>
+    <string name="explore_challenges">Desafios</string>
+    <string name="explore_warmups">Aquecimentos</string>
+
+    <string name="activity_today">Treino de Hoje</string>
+    <string name="activity_calories">Calorias do Treino</string>
+    <string name="activity_calories_value">%1$d Cal</string>
+    <string name="activity_gyms">Academias →</string>
+    <string name="activity_training_time">Tempo de treino</string>
+    <string name="activity_water">Water</string>
+    <string name="activity_water_cups">%1$d/%2$d Copos</string>
+    <string name="activity_adjust_title">Ajuste seu treino</string>
+    <string name="activity_location">Local: %1$s</string>
+    <string name="activity_change_location">Trocar local do treino</string>
+    <string name="activity_open_schedule">Abrir agenda do dia</string>
+    <string name="activity_add_water">Adicionar copo de água</string>
+    <string name="activity_remove_water">Remover copo de água</string>
+
+    <string-array name="weekdays_short">
+        <item>Dom</item>
+        <item>Seg</item>
+        <item>Ter</item>
+        <item>Qua</item>
+        <item>Qui</item>
+        <item>Sex</item>
+        <item>Sáb</item>
+    </string-array>
+    <string name="calendar_previous_week">Semana anterior</string>
+    <string name="calendar_next_week">Próxima semana</string>
+    <string name="day_status_rest">descanso</string>
+    <string name="day_status_planned">treino agendado</string>
+    <string name="day_status_done">treinos concluídos</string>
+    <string name="day_status_missed">treino perdido</string>
+
+    <string name="workout_title">Seu Treino</string>
+    <string name="warmup_title">Aquecimento</string>
+    <string name="reps_value">%1$d reps</string>
+    <string name="reps_long">%1$d repetições</string>
+    <string name="action_schedule">Agendar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="schedule_done">Agendado para %1$s</string>
+    <string name="schedule_duplicate">Esse treino já está agendado para %1$s</string>
+    <string name="workout_rounds">Rodadas</string>
+    <string name="workout_round_counter">Rodada %1$d de %2$d</string>
+
+    <string name="challenge_title">Desafio</string>
+    <string name="challenge_start">Começar desafio</string>
+    <string name="challenge_pause">Pausar desafio</string>
+    <string name="challenge_resume">Continuar desafio</string>
+
+    <string name="player_rest">Descanso</string>
+    <string name="player_next">Próximo: %1$s</string>
+    <string name="player_position">Rodada %1$d de %2$d · Exercício %3$d de %4$d</string>
+    <string name="player_pause">Pausar</string>
+    <string name="player_resume">Continuar</string>
+    <string name="player_done_step">Concluí</string>
+    <string name="player_skip_exercise">Pular exercício</string>
+    <string name="player_skip_rest">Pular descanso</string>
+    <string name="player_finished">Treino concluído!</string>
+    <string name="player_finished_summary">Você completou %1$d%% do treino.</string>
+    <string name="player_finish">Concluir</string>
+    <string name="player_unavailable">Este treino ainda não tem exercícios cadastrados.</string>
+    <string name="minutes_seconds">%1$s min</string>
+
+    <string name="schedule_title">Agenda</string>
+    <string name="schedule_day_workouts">Treinos do dia</string>
+    <string name="schedule_rest_day">Dia de descanso. Adicione um treino abaixo.</string>
+    <string name="schedule_add">Adicionar treino</string>
+    <string name="action_add">Adicionar</string>
+    <string name="action_remove">Remover</string>
+    <string name="schedule_added">Agendado</string>
+    <string name="kind_workout">Treinos</string>
+    <string name="kind_warmup">Aquecimentos</string>
+    <string name="kind_challenge">Desafios</string>
+
+    <string name="profile_title">Perfil</string>
+    <string name="profile_signin_title">Entre com sua conta Google</string>
+    <string name="profile_signin_message">Seu nome aparece na Home e nos lembretes de treino.</string>
+    <string name="profile_signin">Entrar com Google</string>
+    <string name="profile_signing_in">Entrando…</string>
+    <string name="profile_signout">Sair da conta</string>
+    <string name="profile_error_not_configured">O login com Google ainda não foi configurado neste app.</string>
+    <string name="profile_error_no_account">Nenhuma conta Google disponível neste aparelho.</string>
+    <string name="profile_error_generic">Não foi possível entrar com o Google. Tente de novo.</string>
+
+    <string name="reminders_title">Lembretes de treino</string>
+    <string name="reminders_message">Aviso diário com os treinos agendados para o dia.</string>
+    <string name="reminders_time">Horário</string>
+    <string name="reminders_change_time">Alterar horário do lembrete</string>
+    <string name="reminders_blocked">As notificações do FitWay estão desativadas no Android.</string>
+    <string name="reminders_allow">Permitir notificações</string>
+    <string name="reminder_channel_name">Lembretes de treino</string>
+    <string name="reminder_channel_description">Aviso diário dos treinos agendados</string>
+    <string name="reminder_title">Hora de treinar!</string>
+    <string name="reminder_title_named">Hora de treinar, %1$s!</string>
+    <string name="reminder_text">Hoje: %1$s</string>
+    <string name="list_last_separator">" e "</string>
+
+    <string name="home_schedule_link">Agenda</string>
+    <string name="home_empty_today">Nenhum treino agendado para hoje.</string>
+    <string name="home_welcome">Boas-vindas!</string>
+    <string name="action_schedule_workout">Agendar treino</string>
+</resources>
