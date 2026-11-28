@@ -47,7 +47,7 @@ class TrainingRepositoryTest {
         assertEquals(WorkoutCatalog.workouts.size, database.workoutDao().catalogCount())
         val todayPlan = training.observeDay(today).first()
         assertEquals(listOf("Flexões", "Agachamento", "Prancha"), todayPlan.scheduled.map { it.workout.title })
-        assertEquals(4, workouts.observeByKind(WorkoutKind.CHALLENGE).first().size)
+        assertEquals(5, workouts.observeByKind(WorkoutKind.CHALLENGE).first().size)
         assertEquals(null, training.profile().account)
         assertTrue(training.profile().remindersEnabled)
         assertEquals(7 * 60, training.profile().reminderMinutes)

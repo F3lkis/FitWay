@@ -4,7 +4,7 @@
 - [Publicar na Play Store](publicar-na-play-store.md): o que falta no app, assinatura, Play Console e lançamento.
 - [Plano de commits do grupo](plano-de-commits.md): ordem e comandos para cada integrante commitar a sua parte.
 
-- [Rotinas de treino prontas](rotinas-de-treino.md): as 16 rotinas do catálogo com exercícios, rodadas, duração, calorias e o plano inicial. Gerado pelo `WorkoutCatalogTest`.
+- [Rotinas de treino prontas](rotinas-de-treino.md): as 24 rotinas do catálogo com exercícios, rodadas, duração, calorias e o plano inicial. Gerado pelo `WorkoutCatalogTest`.
 - Revisões de funcionalidade:
   1. [Treinos, player e desafios](revisoes/01-treinos-player-desafios.md)
   2. [Agenda, Atividade e sincronia entre telas](revisoes/02-agenda-atividade-sincronia.md)

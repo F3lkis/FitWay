@@ -12,7 +12,7 @@ O FitWay é um app Android de treinos. Quem usa pode:
 
 - entrar com a conta Google, ou só com o nome quando o Google não estiver disponível;
 - ver na Home a saudação pelo horário ("Bom dia!", "Boa tarde!", "Boa noite!") e os treinos do dia;
-- explorar um catálogo de 16 treinos, aquecimentos e desafios;
+- explorar um catálogo de 24 treinos, aquecimentos e desafios;
 - abrir um treino e executá-lo no player, com cronômetro, descanso e progresso salvo;
 - fazer desafios cronometrados;
 - montar a agenda por dia, inclusive repetindo um treino toda semana;
@@ -89,7 +89,7 @@ app/src/main/java/br/com/fitway/
 ├── MainActivity.kt, FitWayApplication.kt, AppContainer.kt
 ├── auth/            login com Google
 ├── data/            repositórios, relógio, mapeamentos
-│   ├── catalog/     catálogo dos 16 treinos e semeador do banco
+│   ├── catalog/     catálogo das 24 rotinas e semeador do banco
 │   ├── local/       Room: banco, DAOs, entidades
 │   └── remote/      Ktor: API e DTOs
 ├── domain/model/    modelos puros (Workout, DayPlan, MonthlyReview…)
@@ -153,7 +153,7 @@ Cada parte tem: arquivos, o que faz, como funciona e perguntas para treinar.
   | `profile` | uma linha só, com nome, e-mail, preferências e lembrete |
 
   As migrações são automáticas (`AutoMigration` 1→2→3→4). O JSON de cada versão fica em `app/schemas/` e o `DatabaseMigrationTest` abre um banco v1 no Room atual.
-- **Catálogo** (`data/catalog`): `WorkoutCatalog` tem os 16 treinos do Figma. O `CatalogSeeder` insere o que falta, atualiza rotinas que mudaram (mantendo o id) e, na primeira abertura, cria o perfil e o plano inicial da semana.
+- **Catálogo** (`data/catalog`): `WorkoutCatalog` tem 24 rotinas: as 16 do Figma e 8 montadas a partir de guias de aquecimento, treino para idosos, musculação em casa e treino ao ar livre. O `CatalogSeeder` insere o que falta, atualiza rotinas que mudaram (mantendo o id) e, na primeira abertura, cria o perfil e o plano inicial da semana.
 - **`TrainingRepository`** concentra as regras:
   - `observeDays(de, até)`: junta agenda e sessões e devolve um `DayPlan` por dia. Antes de começar, gera as linhas dos planos semanais até o fim do intervalo.
   - `schedule` / `unschedule` / `scheduleWeekly` / `stopWeekly`: agendar avulso, remover, repetir toda semana e parar de repetir. Parar nunca apaga um dia que já tem sessão.
@@ -243,7 +243,7 @@ Cada parte tem: arquivos, o que faz, como funciona e perguntas para treinar.
 
 ## 6. Testes
 
-Rodar tudo: `.\gradlew.bat testDebugUnitTest` (ou clique com o botão direito em `app/src/test` → **Run Tests**). São 163 testes, todos no computador.
+Rodar tudo: `.\gradlew.bat testDebugUnitTest` (ou clique com o botão direito em `app/src/test` → **Run Tests**). São 172 testes, todos no computador.
 
 | Tipo | Exemplos | Como funciona |
 |---|---|---|

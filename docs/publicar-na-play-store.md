@@ -8,7 +8,7 @@ Resolva estes itens antes de gerar a versão de loja.
 
 | Item | Situação hoje | O que fazer |
 |---|---|---|
-| Ícone do app | O `AndroidManifest.xml` não tem `android:icon`, então o app usa o ícone padrão do Android | No Android Studio: clique com o botão direito em `app` → **New → Image Asset** → *Launcher Icons (Adaptive and Legacy)*. Depois adicione `android:icon="@mipmap/ic_launcher"` e `android:roundIcon="@mipmap/ic_launcher_round"` na tag `<application>` |
+| Ícone do app | Pronto: ícone adaptativo em `res/mipmap-anydpi/ic_launcher.xml` (fundo `drawable/ic_launcher_background.xml`, barras em `mipmap-xxxhdpi/ic_launcher_foreground.png`) e nome "FitWay" (`app_name`) | Nada. A versão 512 × 512 para a ficha da loja está em `docs/loja/icone-512.png` |
 | Identificador do app | `applicationId = "br.com.fitway"` em `app/build.gradle.kts` | Ele não pode mudar depois da primeira publicação e precisa ser único na Play. Se já existir outro app com esse id, troque antes de publicar |
 | Versão | `versionCode = 1`, `versionName = "0.1.0"` | Cada envio à Play precisa de um `versionCode` maior que o anterior. Use `versionName = "1.0.0"` no lançamento |
 | Login com Google | `fitway.googleWebClientId` está vazio em `gradle.properties` | Sem ele o app funciona com o login só pelo nome. Para usar o Google, veja a seção 7 |
@@ -123,7 +123,7 @@ Em **Crescer → Presença na loja → Versão principal da página**:
 | Nome do app | 30 caracteres | FitWay |
 | Descrição curta | 80 caracteres | Treinos para casa, academia e rua, com agenda e resumo do mês |
 | Descrição completa | 4.000 caracteres | Fale do catálogo de treinos, do player com cronômetro, da agenda semanal, dos lembretes e do resumo do mês |
-| Ícone | PNG 512 × 512, até 1 MB | Exportado do mesmo desenho do ícone do app |
+| Ícone | PNG 512 × 512, até 1 MB | `docs/loja/icone-512.png` |
 | Gráfico de recursos | PNG ou JPG 1024 × 500 | Use as cores do app (lima `#BBF246` e grafite `#192126`) |
 | Capturas de tela (celular) | 2 a 8 imagens; o lado maior pode ter no máximo o dobro do menor | Veja abaixo |
 
@@ -137,7 +137,7 @@ Em **Crescer → Presença na loja → Versão principal da página**:
 
    ```
    Primeira versão do FitWay:
-   - Catálogo com 16 treinos, aquecimentos e desafios
+   - Catálogo com 24 treinos, aquecimentos e desafios
    - Player com cronômetro e descanso
    - Agenda com repetição semanal e lembrete diário
    - Resumo do mês com seus resultados
@@ -165,7 +165,6 @@ O login usa o Credential Manager e precisa de dois clients OAuth no **mesmo proj
 
 ## Checklist final
 
-- [ ] Ícone do app adicionado ao manifesto
 - [ ] `versionCode` e `versionName` atualizados
 - [ ] Versão release testada no aparelho
 - [ ] `.jks` e senhas guardados fora do repositório

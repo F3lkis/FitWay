@@ -32,6 +32,14 @@ class WorkoutCatalogTest {
     }
 
     @Test
+    fun estimatedTimeMatchesTheAnnouncedDuration() {
+        workouts.filter { it.kind != WorkoutKind.CHALLENGE }.forEach { workout ->
+            val gap = kotlin.math.abs(estimatedMinutes(workout) - workout.durationMinutes)
+            assertTrue("${workout.title}: ${estimatedMinutes(workout)} min estimados", gap <= 2)
+        }
+    }
+
+    @Test
     fun everyPhotoExists() {
         workouts.forEach { workout ->
             assertNotNull("foto ${workout.imageKey}", WorkoutArt.of(workout.imageKey))
