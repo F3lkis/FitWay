@@ -19,13 +19,23 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -63,6 +73,7 @@ data class ScheduledItemUi(
     val level: FitnessLevel,
     val progress: Float,
     val imageKey: String?,
+    val weeklyPlanId: Long? = null,
 )
 
 data class SuggestionUi(
@@ -81,6 +92,8 @@ data class ScheduleUiState(
     val selectedKind: WorkoutKind,
     val suggestions: List<SuggestionUi>,
     val canAdd: Boolean,
+    val repeatWeekly: Boolean = false,
+    val canGoToPreviousWeek: Boolean = true,
 )
 
 @Composable
@@ -91,11 +104,15 @@ fun ScheduleScreen(
     onPreviousWeek: () -> Unit,
     onNextWeek: () -> Unit,
     onKindSelected: (WorkoutKind) -> Unit,
+    onRepeatWeeklyChange: (Boolean) -> Unit,
     onAdd: (workoutId: Long) -> Unit,
     onRemove: (scheduleId: Long) -> Unit,
+    onStopWeekly: (weeklyPlanId: Long) -> Unit,
     onWorkoutClick: (workoutId: Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val everyWeekday = stringArrayResource(R.array.weekday_every)[state.selectedDate.dayOfWeek.value % 7]
+    var weeklyToRemoveId by rememberSaveable { mutableStateOf<Long?>(null) }
     SystemBarsAppearance(lightBackground = true)
     Column(
         modifier
@@ -119,6 +136,7 @@ fun ScheduleScreen(
             onDateSelected = onDateSelected,
             onPreviousWeek = onPreviousWeek,
             onNextWeek = onNextWeek,
+            canGoToPreviousWeek = state.canGoToPreviousWeek,
         )
         Spacer(Modifier.height(24.dp))
         Column(Modifier.padding(horizontal = 20.dp)) {
@@ -133,12 +151,20 @@ fun ScheduleScreen(
             }
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 state.scheduled.forEach { item ->
-                    ScheduledCard(item, onClick = { onWorkoutClick(item.workoutId) }, onRemove = { onRemove(item.scheduleId) })
+                    ScheduledCard(
+                        item = item,
+                        onClick = { onWorkoutClick(item.workoutId) },
+                        onRemove = { if (item.weeklyPlanId == null) onRemove(item.scheduleId) else weeklyToRemoveId = item.scheduleId },
+                    )
                 }
             }
             Spacer(Modifier.height(28.dp))
             Text(stringResource(R.string.schedule_add), style = FitWayType.Section, color = FitWayColors.Ink)
             Spacer(Modifier.height(12.dp))
+            if (state.canAdd) {
+                RepeatWeeklyToggle(everyWeekday, state.repeatWeekly, onRepeatWeeklyChange)
+                Spacer(Modifier.height(12.dp))
+            }
             KindTabs(state.selectedKind, onKindSelected)
             Spacer(Modifier.height(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -146,6 +172,7 @@ fun ScheduleScreen(
                     SuggestionRow(
                         suggestion = suggestion,
                         canAdd = state.canAdd,
+                        weekly = state.repeatWeekly,
                         onAdd = { onAdd(suggestion.workoutId) },
                         onClick = { onWorkoutClick(suggestion.workoutId) },
                     )
@@ -155,6 +182,79 @@ fun ScheduleScreen(
         Spacer(Modifier.height(24.dp))
         Spacer(Modifier.windowInsetsBottomHeight(navigationBarsAtLeast(24.dp)))
     }
+    state.scheduled.firstOrNull { it.scheduleId == weeklyToRemoveId && it.weeklyPlanId != null }?.let { item ->
+        RemoveWeeklyDialog(
+            title = item.title,
+            everyWeekday = everyWeekday,
+            onOnlyThisDay = {
+                onRemove(item.scheduleId)
+                weeklyToRemoveId = null
+            },
+            onStopRepeating = {
+                item.weeklyPlanId?.let(onStopWeekly)
+                weeklyToRemoveId = null
+            },
+            onDismiss = { weeklyToRemoveId = null },
+        )
+    }
+}
+
+@Composable
+private fun RepeatWeeklyToggle(everyWeekday: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(FitWayColors.White)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.schedule_repeat, everyWeekday), style = FitWayType.Label, color = FitWayColors.Ink)
+            Text(
+                text = stringResource(R.string.schedule_repeat_hint),
+                style = FitWayType.Caption,
+                color = FitWayColors.Ink.copy(alpha = 0.6f),
+            )
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = FitWayColors.Ink,
+                checkedTrackColor = FitWayColors.Lime,
+                uncheckedThumbColor = FitWayColors.Grey,
+                uncheckedTrackColor = FitWayColors.TrackGrey,
+                uncheckedBorderColor = FitWayColors.Grey,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun RemoveWeeklyDialog(
+    title: String,
+    everyWeekday: String,
+    onOnlyThisDay: () -> Unit,
+    onStopRepeating: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.schedule_remove_weekly_title, title)) },
+        text = { Text(stringResource(R.string.schedule_remove_weekly_message, everyWeekday)) },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = onOnlyThisDay) { Text(stringResource(R.string.schedule_remove_only_day)) }
+                TextButton(onClick = onStopRepeating) {
+                    Text(stringResource(R.string.schedule_stop_weekly), color = FitWayColors.Red)
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+            }
+        },
+    )
 }
 
 @Composable
@@ -173,6 +273,10 @@ private fun ScheduledCard(item: ScheduledItemUi, onClick: () -> Unit, onRemove: 
         Column(Modifier.weight(1f)) {
             Text(item.title, style = FitWayType.PlanTitle, color = FitWayColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(item.subtitle, style = FitWayType.PlanSubtitle, color = FitWayColors.Ink.copy(alpha = 0.5f), maxLines = 1)
+            if (item.weeklyPlanId != null) {
+                Spacer(Modifier.height(4.dp))
+                InfoTag(stringResource(R.string.schedule_weekly_tag))
+            }
             Spacer(Modifier.height(8.dp))
             LabeledProgressBar(
                 progress = item.progress,
@@ -228,7 +332,7 @@ private fun KindTabs(selected: WorkoutKind, onSelected: (WorkoutKind) -> Unit) {
 }
 
 @Composable
-private fun SuggestionRow(suggestion: SuggestionUi, canAdd: Boolean, onAdd: () -> Unit, onClick: () -> Unit) {
+private fun SuggestionRow(suggestion: SuggestionUi, canAdd: Boolean, weekly: Boolean, onAdd: () -> Unit, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -251,7 +355,7 @@ private fun SuggestionRow(suggestion: SuggestionUi, canAdd: Boolean, onAdd: () -
         Box(Modifier.padding(end = 6.dp)) {
             if (suggestion.isScheduled) {
                 Text(
-                    text = stringResource(R.string.schedule_added),
+                    text = stringResource(if (weekly) R.string.schedule_weekly_tag else R.string.schedule_added),
                     modifier = Modifier
                         .background(FitWayColors.Lime, RoundedCornerShape(43.dp))
                         .padding(horizontal = 12.dp, vertical = 6.dp),
@@ -276,56 +380,52 @@ private fun SuggestionRow(suggestion: SuggestionUi, canAdd: Boolean, onAdd: () -
     }
 }
 
-@Preview(widthDp = 390, heightDp = 844)
+
 @Composable
-private fun ScheduleScreenPreview() {
+private fun SchedulePreviewScreen(state: ScheduleUiState) {
     FitWayTheme {
         ScheduleScreen(
-            state = PreviewData.schedule,
+            state = state,
             onBack = {},
             onDateSelected = {},
             onPreviousWeek = {},
             onNextWeek = {},
             onKindSelected = {},
+            onRepeatWeeklyChange = {},
             onAdd = {},
             onRemove = {},
+            onStopWeekly = {},
             onWorkoutClick = {},
         )
     }
 }
+
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+private fun ScheduleScreenPreview() = SchedulePreviewScreen(PreviewData.schedule)
 
 @Preview(name = "Agenda em dia de descanso", group = "Telas", widthDp = 390, heightDp = 844)
 @Composable
-private fun ScheduleRestDayPreview() {
-    FitWayTheme {
-        ScheduleScreen(
-            state = PreviewData.scheduleRestDay,
-            onBack = {},
-            onDateSelected = {},
-            onPreviousWeek = {},
-            onNextWeek = {},
-            onKindSelected = {},
-            onAdd = {},
-            onRemove = {},
-            onWorkoutClick = {},
-        )
-    }
-}
+private fun ScheduleRestDayPreview() = SchedulePreviewScreen(PreviewData.scheduleRestDay)
 
 @Preview(name = "Agenda em dia passado", group = "Telas", widthDp = 390, heightDp = 844)
 @Composable
-private fun SchedulePastDayPreview() {
+private fun SchedulePastDayPreview() = SchedulePreviewScreen(PreviewData.schedulePastDay)
+
+@Preview(name = "Agenda repetindo toda semana", group = "Telas", widthDp = 390, heightDp = 844)
+@Composable
+private fun ScheduleWeeklyPreview() = SchedulePreviewScreen(PreviewData.scheduleWeekly)
+
+@Preview(name = "Remover treino semanal", group = "Itens da Agenda", widthDp = 390, heightDp = 500)
+@Composable
+private fun RemoveWeeklyDialogPreview() {
     FitWayTheme {
-        ScheduleScreen(
-            state = PreviewData.schedulePastDay,
-            onBack = {},
-            onDateSelected = {},
-            onPreviousWeek = {},
-            onNextWeek = {},
-            onKindSelected = {},
-            onAdd = {},
-            onRemove = {},
-            onWorkoutClick = {},
+        RemoveWeeklyDialog(
+            title = PreviewData.scheduleWeekly.scheduled.first().title,
+            everyWeekday = "toda terça-feira",
+            onOnlyThisDay = {},
+            onStopRepeating = {},
+            onDismiss = {},
         )
     }
 }
@@ -335,12 +435,15 @@ private fun SchedulePastDayPreview() {
 private fun ScheduleItemsPreview() {
     FitWayTheme {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PreviewData.schedule.scheduled.forEach { ScheduledCard(it, onClick = {}, onRemove = {}) }
+            PreviewData.scheduleWeekly.scheduled.forEach { ScheduledCard(it, onClick = {}, onRemove = {}) }
+            RepeatWeeklyToggle("toda segunda-feira", checked = false, onCheckedChange = {})
+            RepeatWeeklyToggle("todo sábado", checked = true, onCheckedChange = {})
             KindTabs(WorkoutKind.WORKOUT, onSelected = {})
             PreviewData.schedule.suggestions.take(3).forEach {
-                SuggestionRow(it, canAdd = true, onAdd = {}, onClick = {})
+                SuggestionRow(it, canAdd = true, weekly = false, onAdd = {}, onClick = {})
             }
-            SuggestionRow(PreviewData.schedule.suggestions.first(), canAdd = false, onAdd = {}, onClick = {})
+            SuggestionRow(PreviewData.schedule.suggestions.first().copy(isScheduled = true), canAdd = true, weekly = true, onAdd = {}, onClick = {})
+            SuggestionRow(PreviewData.schedule.suggestions.first(), canAdd = false, weekly = false, onAdd = {}, onClick = {})
         }
     }
 }

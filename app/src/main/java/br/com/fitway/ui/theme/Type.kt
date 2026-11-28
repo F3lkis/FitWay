@@ -73,6 +73,9 @@ object FitWayType {
     val RoundCounter = lato(FontWeight.Medium, 16f, lineHeight = 30f)
     val BigGlyph = lato(FontWeight.SemiBold, 40f, letterSpacing = 1.6f)
     val ButtonAlt = lato(FontWeight.Bold, 16f, lineHeight = 24f)
+    val StoryValue = lato(FontWeight.ExtraBold, 44f, lineHeight = 50f)
+    val StoryTitle = lato(FontWeight.ExtraBold, 32f, lineHeight = 38f)
+    val StoryCaption = lato(FontWeight.SemiBold, 18f, lineHeight = 26f)
 
     val Button = poppins(FontWeight.SemiBold, 16f, lineHeight = 24f)
     val TopBarTitle = poppins(FontWeight.Medium, 16f, lineHeight = 24f)

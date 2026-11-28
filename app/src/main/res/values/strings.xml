@@ -31,7 +31,9 @@
     <string name="onboarding_subtitle">Comece a sua jornada aqui</string>
     <string name="onboarding_start">Comece já</string>
 
-    <string name="home_greeting">Good Morning!</string>
+    <string name="greeting_morning">Bom dia!</string>
+    <string name="greeting_afternoon">Boa tarde!</string>
+    <string name="greeting_evening">Boa noite!</string>
     <string name="home_search">Pesquisar</string>
     <string name="home_trending">Em Alta 🔥</string>
     <string name="home_today_plan">Treino de hoje</string>
@@ -140,4 +142,65 @@
     <string name="home_empty_today">Nenhum treino agendado para hoje.</string>
     <string name="home_welcome">Boas-vindas!</string>
     <string name="action_schedule_workout">Agendar treino</string>
+
+    <string-array name="weekday_every">
+        <item>todo domingo</item>
+        <item>toda segunda-feira</item>
+        <item>toda terça-feira</item>
+        <item>toda quarta-feira</item>
+        <item>toda quinta-feira</item>
+        <item>toda sexta-feira</item>
+        <item>todo sábado</item>
+    </string-array>
+    <string name="schedule_repeat">Repetir %1$s</string>
+    <string name="schedule_repeat_hint">Os treinos adicionados entram em todas as semanas.</string>
+    <string name="schedule_weekly_tag">Toda semana</string>
+    <string name="schedule_remove_weekly_title">Remover %1$s</string>
+    <string name="schedule_remove_weekly_message">Este treino se repete %1$s. Parar de repetir tira os próximos dias da agenda; os dias já treinados continuam.</string>
+    <string name="schedule_remove_only_day">Só neste dia</string>
+    <string name="schedule_stop_weekly">Parar de repetir</string>
+
+    <string name="login_title">Vamos personalizar seus treinos</string>
+    <string name="login_message">Entre com sua conta Google para o FitWay te chamar pelo nome e lembrar dos seus treinos.</string>
+    <string name="login_name_title">Sem conta Google?</string>
+    <string name="login_name_message">Diga como podemos te chamar para continuar.</string>
+    <string name="login_name_label">Seu nome</string>
+    <string name="login_name_continue">Continuar</string>
+    <string name="login_name_error">Digite seu nome para continuar.</string>
+    <string name="profile_local_account">Perfil sem conta Google</string>
+
+    <string name="activity_month_review">Resumo do mês</string>
+    <string name="review_title">Resumo do mês</string>
+    <string name="review_position">Página %1$d de %2$d</string>
+    <string name="review_next">Próximo</string>
+    <string name="review_intro_eyebrow">Seu %1$s no FitWay</string>
+    <string name="review_intro_title_named">%1$s, este é o seu mês</string>
+    <string name="review_intro_title">Este é o seu mês</string>
+    <string name="review_intro_current">Até agora, assim estão os seus treinos.</string>
+    <string name="review_intro_past">Veja como foram os seus treinos.</string>
+    <string name="review_completed_eyebrow">Treinos concluídos</string>
+    <plurals name="review_completed_caption">
+        <item quantity="one">em %1$d dia de treino</item>
+        <item quantity="other">em %1$d dias de treino</item>
+    </plurals>
+    <string name="review_active_days_eyebrow">Dias com treino</string>
+    <string name="review_active_days_caption">Nenhum treino completo ainda. Termine um para ver ele aqui.</string>
+    <string name="review_time_eyebrow">Tempo treinando</string>
+    <string name="review_hours_minutes">%1$dh %2$02dmin</string>
+    <string name="review_time_caption">e %1$d kcal queimadas</string>
+    <string name="review_favorite_eyebrow">Seu treino favorito</string>
+    <plurals name="review_favorite_caption">
+        <item quantity="one">Você fez esse treino em %1$d dia</item>
+        <item quantity="other">Você fez esse treino em %1$d dias</item>
+    </plurals>
+    <string name="review_streak_eyebrow">Maior sequência</string>
+    <plurals name="review_streak_value">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias seguidos</item>
+    </plurals>
+    <string name="review_streak_caption">Seu dia mais forte: %1$s</string>
+    <string name="review_plan_eyebrow">Agenda cumprida</string>
+    <string name="review_plan_caption">%1$d de %2$d treinos agendados concluídos</string>
+    <string name="review_empty_title">Nenhum treino registrado em %1$s</string>
+    <string name="review_empty_message">Agende um treino e volte aqui para ver o seu resumo.</string>
 </resources>

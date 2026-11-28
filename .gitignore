@@ -11,3 +11,8 @@
 .kotlin/
 *.apk
 *.aab
+.vscode/
+*.code-workspace
+*.jks
+*.keystore
+keystore.properties

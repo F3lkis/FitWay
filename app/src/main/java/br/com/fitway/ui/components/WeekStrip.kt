@@ -2,6 +2,7 @@ package br.com.fitway.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,20 +24,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import br.com.fitway.R
 import br.com.fitway.domain.model.DayStatus
+import br.com.fitway.domain.model.historyStart
 import br.com.fitway.ui.theme.FitWayColors
 import br.com.fitway.ui.theme.FitWayType
+import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 
 data class CalendarDayUi(val date: LocalDate, val status: DayStatus)
@@ -48,7 +55,20 @@ fun monthLabel(date: LocalDate): String =
 
 fun shortDateLabel(date: LocalDate): String = DateTimeFormatter.ofPattern("dd/MM", PtBr).format(date)
 
+fun monthName(month: YearMonth): String = DateTimeFormatter.ofPattern("LLLL", PtBr).format(month).lowercase(PtBr)
+
+fun weekdayName(day: DayOfWeek): String = day.getDisplayName(TextStyle.FULL, PtBr)
+
 fun weekStart(date: LocalDate): LocalDate = date.minusDays((date.dayOfWeek.value % 7).toLong())
+
+fun DayStatus.chipColor(): Color = when (this) {
+    DayStatus.DONE -> FitWayColors.Pink
+    DayStatus.PLANNED -> FitWayColors.Lime
+    DayStatus.MISSED -> FitWayColors.Grey
+    DayStatus.REST -> FitWayColors.Blush
+}
+
+fun canGoBeforeWeekOf(date: LocalDate, today: LocalDate): Boolean = weekStart(date).isAfter(historyStart(today))
 
 @Composable
 fun WeekStrip(
@@ -58,6 +78,7 @@ fun WeekStrip(
     onPreviousWeek: () -> Unit,
     onNextWeek: () -> Unit,
     modifier: Modifier = Modifier,
+    canGoToPreviousWeek: Boolean = true,
 ) {
     val weekdays = stringArrayResource(R.array.weekdays_short)
     Column(modifier) {
@@ -78,12 +99,14 @@ fun WeekStrip(
                     )
                 }
             }
-            WeekArrow(
-                description = stringResource(R.string.calendar_previous_week),
-                mirrored = false,
-                onClick = onPreviousWeek,
-                modifier = Modifier.align(Alignment.CenterStart),
-            )
+            if (canGoToPreviousWeek) {
+                WeekArrow(
+                    description = stringResource(R.string.calendar_previous_week),
+                    mirrored = false,
+                    onClick = onPreviousWeek,
+                    modifier = Modifier.align(Alignment.CenterStart),
+                )
+            }
             WeekArrow(
                 description = stringResource(R.string.calendar_next_week),
                 mirrored = true,
@@ -119,32 +142,39 @@ private fun DayChip(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val container = when {
-        selected -> FitWayColors.Ink
-        day.status == DayStatus.MISSED -> FitWayColors.Pink
-        day.status == DayStatus.REST -> FitWayColors.White
-        else -> FitWayColors.Lime
-    }
     val statusLabel = when (day.status) {
         DayStatus.REST -> stringResource(R.string.day_status_rest)
         DayStatus.PLANNED -> stringResource(R.string.day_status_planned)
         DayStatus.DONE -> stringResource(R.string.day_status_done)
         DayStatus.MISSED -> stringResource(R.string.day_status_missed)
     }
+    val shape = RoundedCornerShape(12.dp)
     Box(
         modifier
             .heightIn(min = 44.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(container)
+            .clip(shape)
+            .background(day.status.chipColor())
+            .then(if (selected) Modifier.border(2.dp, FitWayColors.Ink, shape) else Modifier)
             .selectable(selected = selected, role = Role.Tab, onClick = onClick)
             .semantics { contentDescription = "$weekday ${day.date.dayOfMonth}, $statusLabel" }
             .padding(vertical = 4.dp),
         contentAlignment = Alignment.Center,
     ) {
+        if (day.status == DayStatus.DONE) {
+            Text(
+                text = "✓",
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(end = 5.dp)
+                    .clearAndSetSemantics { },
+                style = FitWayType.Tag,
+                color = FitWayColors.Ink,
+            )
+        }
         Text(
             text = "$weekday\n${day.date.dayOfMonth}",
-            style = FitWayType.Label,
-            color = if (selected) FitWayColors.White else FitWayColors.Ink,
+            style = if (selected) FitWayType.Link else FitWayType.Label,
+            color = FitWayColors.Ink,
             textAlign = TextAlign.Center,
             maxLines = 2,
             softWrap = false,

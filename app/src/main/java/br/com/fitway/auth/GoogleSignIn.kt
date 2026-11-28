@@ -27,6 +27,8 @@ sealed interface GoogleSignInResult {
 }
 
 interface GoogleSignIn {
+    val isConfigured: Boolean get() = true
+
     suspend fun signIn(activityContext: Context): GoogleSignInResult
 
     suspend fun signOut(context: Context)
@@ -34,8 +36,10 @@ interface GoogleSignIn {
 
 class CredentialManagerGoogleSignIn(private val webClientId: String) : GoogleSignIn {
 
+    override val isConfigured: Boolean get() = webClientId.isNotBlank()
+
     override suspend fun signIn(activityContext: Context): GoogleSignInResult {
-        if (webClientId.isBlank()) return GoogleSignInResult.NotConfigured
+        if (!isConfigured) return GoogleSignInResult.NotConfigured
         val request = GetCredentialRequest.Builder()
             .addCredentialOption(GetSignInWithGoogleOption.Builder(serverClientId = webClientId).build())
             .build()
@@ -44,7 +48,8 @@ class CredentialManagerGoogleSignIn(private val webClientId: String) : GoogleSig
             if (credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val google = GoogleIdTokenCredential.createFrom(credential.data)
                 val email: String = google.email ?: google.uniqueId
-                val name = google.displayName ?: google.givenName ?: email.substringBefore('@')
+                val name = listOf(google.displayName, google.givenName).firstOrNull { !it.isNullOrBlank() }?.trim()
+                    ?: email.substringBefore('@')
                 GoogleSignInResult.Success(GoogleAccount(name = name, email = email))
             } else {
                 GoogleSignInResult.Failure(null)

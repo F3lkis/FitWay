@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -45,11 +46,14 @@ import br.com.fitway.ui.explore.ExploreScreen
 import br.com.fitway.ui.explore.ExploreViewModel
 import br.com.fitway.ui.home.HomeScreen
 import br.com.fitway.ui.home.HomeViewModel
+import br.com.fitway.ui.login.SignInRoute
 import br.com.fitway.ui.onboarding.OnboardingScreen
 import br.com.fitway.ui.player.PlayerScreen
 import br.com.fitway.ui.player.PlayerViewModel
 import br.com.fitway.ui.profile.ProfileRoute
 import br.com.fitway.ui.profile.ProfileViewModel
+import br.com.fitway.ui.review.MonthlyReviewScreen
+import br.com.fitway.ui.review.MonthlyReviewViewModel
 import br.com.fitway.ui.schedule.ScheduleScreen
 import br.com.fitway.ui.schedule.ScheduleViewModel
 import br.com.fitway.ui.theme.FitWayColors
@@ -73,6 +77,10 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object ProfileTabRoute
 
+@Serializable data object LoginRoute
+
+@Serializable data class MonthlyReviewRoute(val epochDay: Long)
+
 @Composable
 private fun appContainer(): AppContainer = (LocalContext.current.applicationContext as FitWayApplication).container
 
@@ -80,7 +88,12 @@ private fun appContainer(): AppContainer = (LocalContext.current.applicationCont
 fun FitWayRoot() {
     val container = appContainer()
     val start by produceState<Any?>(null) {
-        value = if (container.trainingRepository.profile().onboardingDone) HomeRoute else OnboardingRoute
+        val profile = container.trainingRepository.profile()
+        value = when {
+            !profile.onboardingDone -> OnboardingRoute
+            !profile.isIdentified -> LoginRoute
+            else -> HomeRoute
+        }
     }
     start?.let { FitWayApp(startDestination = it) } ?: Box(
         Modifier
@@ -109,15 +122,53 @@ fun FitWayApp(
             composable<OnboardingRoute> {
                 OnboardingScreen(
                     onStart = {
-                        scope.launch { container.trainingRepository.completeOnboarding() }
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !context.canPostNotifications()) {
                             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                         }
-                        navController.navigate(HomeRoute) {
-                            popUpTo<OnboardingRoute> { inclusive = true }
+                        scope.launch {
+                            val training = container.trainingRepository
+                            training.completeOnboarding()
+                            navController.navigate(if (training.profile().isIdentified) HomeRoute else LoginRoute) {
+                                popUpTo<OnboardingRoute> { inclusive = true }
+                                launchSingleTop = true
+                            }
                         }
                     },
                 )
+            }
+            composable<LoginRoute> {
+                val viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                state?.let { login ->
+                    LaunchedEffect(login.isIdentified) {
+                        if (login.isIdentified) {
+                            navController.navigate(HomeRoute) {
+                                popUpTo<LoginRoute> { inclusive = true }
+                                launchSingleTop = true
+                            }
+                        }
+                    }
+                    SignInRoute(
+                        state = login,
+                        errorMessages = viewModel.errorMessages,
+                        onGoogleSignIn = viewModel::signIn,
+                        onContinueWithName = viewModel::continueWithName,
+                    )
+                } ?: Loading(FitWayColors.Background)
+            }
+            composable<MonthlyReviewRoute> {
+                val viewModel: MonthlyReviewViewModel = viewModel(factory = MonthlyReviewViewModel.Factory)
+                val state by viewModel.uiState.collectAsStateWithLifecycle()
+                state?.let { review ->
+                    MonthlyReviewScreen(
+                        state = review,
+                        onBack = goBack,
+                        onMonthSelected = viewModel::selectMonth,
+                        onOpenSchedule = {
+                            navController.navigate(ScheduleRoute(container.trainingRepository.today().toEpochDay()))
+                        },
+                    )
+                } ?: Loading(FitWayColors.Ink)
             }
             composable<HomeRoute> {
                 val viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory)
@@ -152,6 +203,7 @@ fun FitWayApp(
                         onWorkoutClick = openWorkout,
                         onOpenSchedule = { navController.navigate(ScheduleRoute(activity.selectedDate.toEpochDay())) },
                         onGymsClick = {},
+                        onOpenReview = { navController.navigate(MonthlyReviewRoute(activity.selectedDate.toEpochDay())) },
                     )
                 } ?: Loading(FitWayColors.Background)
             }
@@ -208,6 +260,13 @@ fun FitWayApp(
             composable<ProfileTabRoute> {
                 val viewModel: ProfileViewModel = viewModel(factory = ProfileViewModel.Factory)
                 val state by viewModel.uiState.collectAsStateWithLifecycle()
+                LaunchedEffect(viewModel) {
+                    viewModel.signedOut.collect {
+                        navController.navigate(LoginRoute) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                        }
+                    }
+                }
                 state?.let {
                     ProfileRoute(
                         state = it,
@@ -229,8 +288,10 @@ fun FitWayApp(
                         onPreviousWeek = viewModel::previousWeek,
                         onNextWeek = viewModel::nextWeek,
                         onKindSelected = viewModel::selectKind,
+                        onRepeatWeeklyChange = viewModel::setRepeatWeekly,
                         onAdd = viewModel::add,
                         onRemove = viewModel::remove,
+                        onStopWeekly = viewModel::stopWeekly,
                         onWorkoutClick = openWorkout,
                     )
                 } ?: Loading(FitWayColors.Background)

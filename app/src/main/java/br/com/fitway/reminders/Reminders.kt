@@ -78,8 +78,7 @@ class ReminderNotifier(private val context: Context, private val training: Train
                 .setDescription(context.getString(R.string.reminder_channel_description))
                 .build(),
         )
-        val firstName = profile.account?.name?.substringBefore(' ')
-        val title = firstName?.let { context.getString(R.string.reminder_title_named, it) }
+        val title = profile.firstName.ifBlank { null }?.let { context.getString(R.string.reminder_title_named, it) }
             ?: context.getString(R.string.reminder_title)
         val text = context.getString(R.string.reminder_text, joinTitles(pending.map { it.workout.title }))
         val openApp = PendingIntent.getActivity(

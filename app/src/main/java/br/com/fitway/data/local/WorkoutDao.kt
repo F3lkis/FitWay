@@ -20,6 +20,10 @@ abstract class WorkoutDao {
     abstract fun observeById(id: Long): Flow<WorkoutWithExercises?>
 
     @Transaction
+    @Query("SELECT * FROM workouts ORDER BY id")
+    abstract fun observeAll(): Flow<List<WorkoutWithExercises>>
+
+    @Transaction
     @Query("SELECT * FROM workouts WHERE kind = :kind ORDER BY id")
     abstract fun observeByKind(kind: WorkoutKind): Flow<List<WorkoutWithExercises>>
 

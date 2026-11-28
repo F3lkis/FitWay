@@ -11,7 +11,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneOffset
 
-class FakeGoogleSignIn(var result: GoogleSignInResult) : GoogleSignIn {
+class FakeGoogleSignIn(var result: GoogleSignInResult, override val isConfigured: Boolean = true) : GoogleSignIn {
     var signOutCalls = 0
         private set
 

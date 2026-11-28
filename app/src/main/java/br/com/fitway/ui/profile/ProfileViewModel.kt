@@ -27,7 +27,11 @@ data class ProfileUiState(
     val remindersEnabled: Boolean,
     val reminderMinutes: Int,
     val signingIn: Boolean,
-)
+    val name: String = account?.name.orEmpty(),
+    val googleUnavailable: Boolean = false,
+) {
+    val isIdentified: Boolean get() = account != null || name.isNotBlank()
+}
 
 class ProfileViewModel(
     private val training: TrainingRepository,
@@ -36,9 +40,10 @@ class ProfileViewModel(
 ) : ViewModel() {
 
     private val signingIn = MutableStateFlow(false)
+    private val googleUnavailable = MutableStateFlow(!googleSignIn.isConfigured)
 
-    val uiState: StateFlow<ProfileUiState?> = combine(training.observeProfile(), signingIn) { profile, busy ->
-        ProfileUiState(profile.account, profile.remindersEnabled, profile.reminderMinutes, busy)
+    val uiState: StateFlow<ProfileUiState?> = combine(training.observeProfile(), signingIn, googleUnavailable) { profile, busy, unavailable ->
+        ProfileUiState(profile.account, profile.remindersEnabled, profile.reminderMinutes, busy, profile.displayName, unavailable)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val errors = Channel<Int>(Channel.BUFFERED)
@@ -53,9 +58,9 @@ class ProfileViewModel(
                 when (val result = googleSignIn.signIn(activityContext)) {
                     is GoogleSignInResult.Success -> training.signIn(result.account)
                     GoogleSignInResult.Cancelled -> Unit
-                    GoogleSignInResult.NotConfigured -> errors.send(R.string.profile_error_not_configured)
-                    GoogleSignInResult.NoAccount -> errors.send(R.string.profile_error_no_account)
-                    is GoogleSignInResult.Failure -> errors.send(R.string.profile_error_generic)
+                    GoogleSignInResult.NotConfigured -> googleFailed(R.string.profile_error_not_configured)
+                    GoogleSignInResult.NoAccount -> googleFailed(R.string.profile_error_no_account)
+                    is GoogleSignInResult.Failure -> googleFailed(R.string.profile_error_generic)
                 }
             } finally {
                 signingIn.value = false
@@ -63,10 +68,26 @@ class ProfileViewModel(
         }
     }
 
+    private suspend fun googleFailed(message: Int) {
+        googleUnavailable.value = true
+        errors.send(message)
+    }
+
+    fun continueWithName(name: String) {
+        viewModelScope.launch {
+            if (!training.signInWithName(name)) errors.send(R.string.login_name_error)
+        }
+    }
+
+    private val signOuts = Channel<Unit>(Channel.BUFFERED)
+
+    val signedOut: Flow<Unit> = signOuts.receiveAsFlow()
+
     fun signOut(context: Context) {
         viewModelScope.launch {
             googleSignIn.signOut(context.applicationContext)
             training.signOut()
+            signOuts.send(Unit)
         }
     }
 

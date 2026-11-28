@@ -1,6 +1,7 @@
 package br.com.fitway.ui.home
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -38,6 +39,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import br.com.fitway.R
 import br.com.fitway.domain.model.FitnessLevel
+import br.com.fitway.domain.model.PartOfDay
 import br.com.fitway.ui.art.ArtSlot
 import br.com.fitway.ui.art.WorkoutImage
 import br.com.fitway.ui.common.labelRes
@@ -77,7 +79,15 @@ data class HomeUiState(
     val userName: String,
     val featured: List<FeaturedWorkoutUi>,
     val todayPlans: List<TodayPlanUi>,
+    val partOfDay: PartOfDay = PartOfDay.MORNING,
 )
+
+@StringRes
+fun PartOfDay.greetingRes(): Int = when (this) {
+    PartOfDay.MORNING -> R.string.greeting_morning
+    PartOfDay.AFTERNOON -> R.string.greeting_afternoon
+    PartOfDay.EVENING -> R.string.greeting_evening
+}
 
 @Composable
 fun HomeScreen(
@@ -96,7 +106,7 @@ fun HomeScreen(
             .windowInsetsPadding(statusBarsAtLeast(30.dp)),
     ) {
         Column(Modifier.padding(horizontal = 20.dp)) {
-            Text(stringResource(R.string.home_greeting), style = FitWayType.Label, color = FitWayColors.Ink)
+            Text(stringResource(state.partOfDay.greetingRes()), style = FitWayType.Label, color = FitWayColors.Ink)
             Spacer(Modifier.height(3.dp))
             Text(
                 text = state.userName.ifBlank { stringResource(R.string.home_welcome) },
@@ -303,6 +313,12 @@ private fun HomeScreenPreview() {
 @Composable
 private fun HomeEmptyPreview() {
     FitWayTheme { HomeScreen(PreviewData.homeEmpty, onSearchClick = {}, onWorkoutClick = {}, onOpenSchedule = {}) }
+}
+
+@Preview(name = "Home à noite", group = "Telas", widthDp = 390, heightDp = 844)
+@Composable
+private fun HomeEveningPreview() {
+    FitWayTheme { HomeScreen(PreviewData.homeEvening, onSearchClick = {}, onWorkoutClick = {}, onOpenSchedule = {}) }
 }
 
 @Preview(name = "Card Em Alta", group = "Itens da Home", showBackground = true, backgroundColor = 0xFFF7F6FA)

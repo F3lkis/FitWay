@@ -17,6 +17,8 @@ class WorkoutRepository(
 
     fun observeWorkout(id: Long): Flow<Workout?> = dao.observeById(id).map { it?.toDomain() }
 
+    fun observeAll(): Flow<List<Workout>> = dao.observeAll().map { list -> list.map { it.toDomain() } }
+
     fun observeByKind(kind: WorkoutKind): Flow<List<Workout>> =
         dao.observeByKind(kind).map { list -> list.map { it.toDomain() } }
 

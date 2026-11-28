@@ -3,6 +3,7 @@ package br.com.fitway
 import android.content.Context
 import br.com.fitway.auth.CredentialManagerGoogleSignIn
 import br.com.fitway.auth.GoogleSignIn
+import br.com.fitway.data.CurrentZoneClock
 import br.com.fitway.data.PartnerRepository
 import br.com.fitway.data.TrainingRepository
 import br.com.fitway.data.WorkoutRepository
@@ -20,7 +21,7 @@ import java.time.Clock
 
 class AppContainer(
     context: Context,
-    val clock: Clock = Clock.systemDefaultZone(),
+    val clock: Clock = CurrentZoneClock,
     databaseFactory: (Context) -> FitWayDatabase = FitWayDatabase::create,
     val googleSignIn: GoogleSignIn = CredentialManagerGoogleSignIn(BuildConfig.GOOGLE_WEB_CLIENT_ID),
 ) {
@@ -48,6 +49,7 @@ class AppContainer(
     fun start() {
         appScope.launch {
             catalogSeeder.seedIfNeeded()
+            trainingRepository.purgeHistory()
             reminderScheduler.sync(trainingRepository.profile())
         }
     }

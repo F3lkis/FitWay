@@ -9,17 +9,22 @@ import androidx.compose.ui.test.onRoot
 import br.com.fitway.AppContainer
 import br.com.fitway.TestApp
 import br.com.fitway.TestApp.workoutId
+import br.com.fitway.data.toEntity
 import br.com.fitway.domain.model.GoogleAccount
+import br.com.fitway.domain.model.WorkoutSession
 import br.com.fitway.ui.navigation.ActivityTabRoute
 import br.com.fitway.ui.navigation.ExploreRoute
 import br.com.fitway.ui.navigation.FitWayApp
 import br.com.fitway.ui.navigation.HomeRoute
+import br.com.fitway.ui.navigation.LoginRoute
+import br.com.fitway.ui.navigation.MonthlyReviewRoute
 import br.com.fitway.ui.navigation.OnboardingRoute
 import br.com.fitway.ui.navigation.PlayerRoute
 import br.com.fitway.ui.navigation.ProfileTabRoute
 import br.com.fitway.ui.navigation.ScheduleRoute
 import br.com.fitway.ui.navigation.WorkoutDetailRoute
 import br.com.fitway.ui.theme.FitWayTheme
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -85,15 +90,52 @@ class ScreenRenderTest {
         PlayerRoute(it.workoutId("treino-de-pernas"))
     }
 
+    @Test fun login() = render("login", waitFor = "Vamos personalizar seus treinos", account = null) { LoginRoute }
+
+    @Test fun loginLargeFont() = render("large-login", waitFor = "Vamos personalizar seus treinos", account = null, fontScale = 1.5f) {
+        LoginRoute
+    }
+
+    @Test fun monthlyReview() = render("monthly-review", waitFor = "Seu novembro no FitWay", setup = ::trainSomeDays) {
+        MonthlyReviewRoute(TestApp.TODAY.toEpochDay())
+    }
+
+    @Test fun monthlyReviewEmpty() = render("monthly-review-empty", waitFor = "Nenhum treino registrado em novembro") {
+        MonthlyReviewRoute(TestApp.TODAY.toEpochDay())
+    }
+
+    private fun trainSomeDays(container: AppContainer): Unit = runBlocking {
+        val training = container.trainingRepository
+        val pushups = requireNotNull(container.workoutRepository.findWorkout(container.workoutId("flexoes")))
+        for (daysAgo in listOf(0L, 1L, 2L, 5L, 9L)) {
+            container.database.trainingDao().insertSession(
+                WorkoutSession(
+                    workoutId = pushups.id,
+                    date = TestApp.TODAY.minusDays(daysAgo),
+                    startedAt = 0,
+                    finishedAt = 0,
+                    completedSteps = pushups.totalSteps,
+                    totalSteps = pushups.totalSteps,
+                    durationSeconds = 1_200,
+                    calories = pushups.calories,
+                ).toEntity(),
+            )
+        }
+        training.schedule(pushups.id, TestApp.TODAY.minusDays(1))
+        Unit
+    }
+
     private fun render(
         name: String,
         waitFor: String,
         account: GoogleAccount? = TestApp.ACCOUNT,
         fontScale: Float = 1f,
+        setup: (AppContainer) -> Unit = {},
         route: (AppContainer) -> Any,
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
         val installed = TestApp.install(account = account).also { container = it }
+        setup(installed)
         val destination = route(installed)
         composeRule.setContent { FitWayTheme { FitWayApp(startDestination = destination) } }
         composeRule.waitUntil(5_000) { composeRule.onAllNodes(hasText(waitFor)).fetchSemanticsNodes().isNotEmpty() }

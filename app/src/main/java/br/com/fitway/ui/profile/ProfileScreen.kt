@@ -148,7 +148,7 @@ fun ProfileScreen(
         ) {
             Text(stringResource(R.string.profile_title), style = FitWayType.SectionTall, color = FitWayColors.Ink)
             Spacer(Modifier.height(21.dp))
-            AccountCard(state.account, state.signingIn, onSignIn, onSignOut)
+            AccountCard(state.account, state.name, state.signingIn, onSignIn, onSignOut)
             Spacer(Modifier.height(16.dp))
             ReminderCard(
                 enabled = state.remindersEnabled,
@@ -180,9 +180,9 @@ private fun Card(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun AccountCard(account: GoogleAccount?, signingIn: Boolean, onSignIn: () -> Unit, onSignOut: () -> Unit) {
+private fun AccountCard(account: GoogleAccount?, name: String, signingIn: Boolean, onSignIn: () -> Unit, onSignOut: () -> Unit) {
     Card {
-        if (account == null) {
+        if (account == null && name.isBlank()) {
             Text(stringResource(R.string.profile_signin_title), style = FitWayType.CardTitle, color = FitWayColors.Ink)
             Text(
                 text = stringResource(R.string.profile_signin_message),
@@ -190,14 +190,7 @@ private fun AccountCard(account: GoogleAccount?, signingIn: Boolean, onSignIn: (
                 color = FitWayColors.Ink.copy(alpha = 0.5f),
             )
             Spacer(Modifier.height(16.dp))
-            FitWayButton(
-                text = stringResource(if (signingIn) R.string.profile_signing_in else R.string.profile_signin),
-                onClick = onSignIn,
-                containerColor = FitWayColors.Ink,
-                contentColor = FitWayColors.White,
-                textStyle = FitWayType.ButtonAlt,
-                enabled = !signingIn,
-            )
+            GoogleSignInButton(signingIn, onSignIn)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -206,19 +199,29 @@ private fun AccountCard(account: GoogleAccount?, signingIn: Boolean, onSignIn: (
                         .background(FitWayColors.Lime, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(initials(account.name), style = FitWayType.CardTitle, color = FitWayColors.Ink)
+                    Text(initials(account?.name ?: name), style = FitWayType.CardTitle, color = FitWayColors.Ink)
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(account.name, style = FitWayType.CardTitle, color = FitWayColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        text = account.email,
+                        text = account?.name ?: name,
+                        style = FitWayType.CardTitle,
+                        color = FitWayColors.Ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = account?.email ?: stringResource(R.string.profile_local_account),
                         style = FitWayType.PlanSubtitle,
                         color = FitWayColors.Ink.copy(alpha = 0.5f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
+            }
+            if (account == null) {
+                Spacer(Modifier.height(16.dp))
+                GoogleSignInButton(signingIn, onSignIn)
             }
             Spacer(Modifier.height(12.dp))
             Text(
@@ -232,6 +235,18 @@ private fun AccountCard(account: GoogleAccount?, signingIn: Boolean, onSignIn: (
             )
         }
     }
+}
+
+@Composable
+private fun GoogleSignInButton(signingIn: Boolean, onSignIn: () -> Unit) {
+    FitWayButton(
+        text = stringResource(if (signingIn) R.string.profile_signing_in else R.string.profile_signin),
+        onClick = onSignIn,
+        containerColor = FitWayColors.Ink,
+        contentColor = FitWayColors.White,
+        textStyle = FitWayType.ButtonAlt,
+        enabled = !signingIn,
+    )
 }
 
 private fun initials(name: String): String =
@@ -367,14 +382,31 @@ private fun ProfileSignedOutPreview() {
     }
 }
 
+@Preview(name = "Perfil sem conta Google", group = "Telas", widthDp = 390, heightDp = 844)
+@Composable
+private fun ProfileLocalPreview() {
+    FitWayTheme {
+        ProfileScreen(
+            state = PreviewData.profileLocal,
+            notificationsAllowed = true,
+            onSignIn = {},
+            onSignOut = {},
+            onRemindersToggle = {},
+            onReminderTimeChange = {},
+            onAllowNotifications = {},
+        )
+    }
+}
+
 @Preview(name = "Cards do Perfil", group = "Itens do Perfil", showBackground = true, backgroundColor = 0xFFF7F6FA, widthDp = 390)
 @Composable
 private fun ProfileCardsPreview() {
     FitWayTheme {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            AccountCard(PreviewData.profileSignedIn.account, signingIn = false, onSignIn = {}, onSignOut = {})
-            AccountCard(null, signingIn = false, onSignIn = {}, onSignOut = {})
-            AccountCard(null, signingIn = true, onSignIn = {}, onSignOut = {})
+            AccountCard(PreviewData.profileSignedIn.account, PreviewData.profileSignedIn.name, signingIn = false, onSignIn = {}, onSignOut = {})
+            AccountCard(null, PreviewData.profileLocal.name, signingIn = false, onSignIn = {}, onSignOut = {})
+            AccountCard(null, "", signingIn = false, onSignIn = {}, onSignOut = {})
+            AccountCard(null, "", signingIn = true, onSignIn = {}, onSignOut = {})
             ReminderCard(true, 7 * 60, notificationsAllowed = true, onToggle = {}, onTimeChange = {}, onAllowNotifications = {})
             ReminderCard(true, 7 * 60, notificationsAllowed = false, onToggle = {}, onTimeChange = {}, onAllowNotifications = {})
             ReminderCard(false, 19 * 60 + 30, notificationsAllowed = true, onToggle = {}, onTimeChange = {}, onAllowNotifications = {})

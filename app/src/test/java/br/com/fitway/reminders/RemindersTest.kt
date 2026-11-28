@@ -63,6 +63,13 @@ class RemindersTest {
     }
 
     @Test
+    fun notificationUsesTheNameTypedAtLoginWhenThereIsNoGoogleAccount() = runBlocking {
+        container.trainingRepository.signInWithName("Ana Lima")
+        assertTrue(container.reminderNotifier.notifyToday())
+        assertEquals("Hora de treinar, Ana!", notifications.single().extras.getString(NotificationCompat.EXTRA_TITLE))
+    }
+
+    @Test
     fun noNotificationWhenRemindersAreOffOrEverythingIsDone() = runBlocking {
         container.trainingRepository.setReminder(enabled = false, minutesOfDay = 7 * 60)
         assertFalse(container.reminderNotifier.notifyToday())

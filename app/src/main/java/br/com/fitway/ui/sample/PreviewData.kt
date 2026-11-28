@@ -4,8 +4,10 @@ import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import br.com.fitway.data.catalog.WorkoutCatalog
 import br.com.fitway.domain.model.DayPlan
 import br.com.fitway.domain.model.GoogleAccount
+import br.com.fitway.domain.model.PartOfDay
 import br.com.fitway.domain.model.Placement
 import br.com.fitway.domain.model.UserProfile
+import br.com.fitway.domain.model.WeeklyPlan
 import br.com.fitway.domain.model.Workout
 import br.com.fitway.domain.model.WorkoutKind
 import br.com.fitway.domain.model.WorkoutSession
@@ -18,10 +20,12 @@ import br.com.fitway.ui.home.homeUiState
 import br.com.fitway.ui.player.PlayerPhase
 import br.com.fitway.ui.player.PlayerUiState
 import br.com.fitway.ui.profile.ProfileUiState
+import br.com.fitway.ui.review.monthlyReviewUiState
 import br.com.fitway.ui.schedule.scheduleUiState
 import br.com.fitway.ui.workout.WorkoutDetailUi
 import br.com.fitway.ui.workout.detailUi
 import java.time.LocalDate
+import java.time.YearMonth
 
 object PreviewData {
 
@@ -29,9 +33,9 @@ object PreviewData {
     private val catalog = WorkoutCatalog.withIds
     private val profile = UserProfile(account = GoogleAccount("João Gomes", "joao@example.com"))
 
-    private fun session(workout: Workout, fraction: Float) = WorkoutSession(
+    private fun session(workout: Workout, fraction: Float, date: LocalDate = today) = WorkoutSession(
         workoutId = workout.id,
-        date = today,
+        date = date,
         startedAt = 0,
         finishedAt = 0,
         completedSteps = (workout.totalSteps * fraction).toInt(),
@@ -44,22 +48,32 @@ object PreviewData {
     private val squat = WorkoutCatalog.byKey("agachamento")
     private val plank = WorkoutCatalog.byKey("prancha-iniciante")
 
-    private val todayPlan = DayPlan.of(
-        date = today,
-        schedules = listOf(1L to pushups, 2L to squat, 3L to plank),
-        sessions = listOf(session(pushups, 0.4f), session(squat, 0.5f), session(plank, 1f)),
-    )
+    private val todaySchedules = listOf(1L to pushups, 2L to squat, 3L to plank)
+    private val todaySessions = listOf(session(pushups, 0.4f), session(squat, 0.5f), session(plank, 1f))
+
+    private val todayPlan = DayPlan.of(date = today, schedules = todaySchedules, sessions = todaySessions)
+
+    private val legs = WorkoutCatalog.byKey("treino-de-pernas")
 
     private val week: List<DayPlan> = (0L..6L).map { offset ->
         val date = weekStart(today).plusDays(offset)
         when {
             date == today -> todayPlan
+            offset == 0L -> DayPlan.of(date, listOf(10L to legs), listOf(session(legs, 1f, date)))
             offset % 3 == 0L -> DayPlan(date, emptyList(), emptyList())
-            else -> DayPlan.of(date, listOf(10L + offset to WorkoutCatalog.byKey("treino-de-pernas")), emptyList())
+            else -> DayPlan.of(date, listOf(10L + offset to legs), emptyList())
         }
     }
 
+    private val weeklyPlan = WeeklyPlan(id = 1L, workoutId = pushups.id, dayOfWeek = today.dayOfWeek, startDate = today)
+
+    private val weekWithWeeklyPlan: List<DayPlan> = week.map { day ->
+        if (day.date == today) DayPlan.of(today, todaySchedules, todaySessions, weeklyPlanIds = mapOf(1L to weeklyPlan.id)) else day
+    }
+
     val home = homeUiState(profile, catalog.filter { it.placement == Placement.TRENDING }, todayPlan)
+
+    val homeEvening = homeUiState(profile, catalog.filter { it.placement == Placement.TRENDING }, todayPlan, PartOfDay.EVENING)
 
     val explore = exploreUiState(
         banner = catalog.filter { it.placement == Placement.BANNER },
@@ -160,6 +174,38 @@ object PreviewData {
     val profileSignedIn = ProfileUiState(profile.account, remindersEnabled = true, reminderMinutes = 7 * 60, signingIn = false)
 
     val profileSignedOut = ProfileUiState(null, remindersEnabled = true, reminderMinutes = 7 * 60, signingIn = false)
+
+    val profileLocal = profileSignedOut.copy(name = "Ana Lima")
+
+    val loginGoogleUnavailable = profileSignedOut.copy(googleUnavailable = true)
+
+    val scheduleWeekly = scheduleUiState(
+        date = today,
+        today = today,
+        kind = WorkoutKind.WORKOUT,
+        week = weekWithWeeklyPlan,
+        catalog = catalog.filter { it.kind == WorkoutKind.WORKOUT },
+        profile = profile,
+        repeatWeekly = true,
+        weeklyPlans = listOf(weeklyPlan),
+    )
+
+    private val reviewMonth = YearMonth.from(today)
+
+    private val reviewDays: List<DayPlan> = (1..reviewMonth.lengthOfMonth()).map { dayOfMonth ->
+        val date = reviewMonth.atDay(dayOfMonth)
+        val workout = if (dayOfMonth % 3 == 0) squat else pushups
+        val trained = !date.isAfter(today) && date.dayOfWeek.value <= 5 && dayOfMonth % 4 != 0
+        DayPlan.of(
+            date = date,
+            schedules = if (date.dayOfWeek.value <= 5) listOf(100L + dayOfMonth to workout) else emptyList(),
+            sessions = if (trained) listOf(session(workout, 1f, date)) else emptyList(),
+        )
+    }
+
+    val monthlyReview = monthlyReviewUiState(reviewMonth, today, reviewDays, catalog, profile)
+
+    val monthlyReviewEmpty = monthlyReviewUiState(reviewMonth.minusMonths(1), today, emptyList(), catalog, profile)
 
     val profileSigningIn = profileSignedOut.copy(signingIn = true)
 

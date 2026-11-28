@@ -86,6 +86,7 @@ data class ActivityUiState(
     val plans: List<AdjustPlanUi>,
     val dayProgress: Float,
     val nextWorkoutId: Long?,
+    val canGoToPreviousWeek: Boolean = true,
 )
 
 @Composable
@@ -99,6 +100,7 @@ fun ActivityScreen(
     onWorkoutClick: (workoutId: Long) -> Unit,
     onOpenSchedule: () -> Unit,
     onGymsClick: () -> Unit,
+    onOpenReview: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     SystemBarsAppearance(lightBackground = true)
@@ -109,12 +111,28 @@ fun ActivityScreen(
             .verticalScroll(rememberScrollState())
             .windowInsetsPadding(statusBarsAtLeast(40.dp)),
     ) {
-        Text(
-            text = monthLabel(state.selectedDate),
-            modifier = Modifier.padding(horizontal = 20.dp),
-            style = FitWayType.SectionTall,
-            color = FitWayColors.Ink,
-        )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = monthLabel(state.selectedDate),
+                modifier = Modifier.weight(1f),
+                style = FitWayType.SectionTall,
+                color = FitWayColors.Ink,
+            )
+            Text(
+                text = stringResource(R.string.activity_month_review),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button, onClick = onOpenReview)
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                style = FitWayType.Link,
+                color = FitWayColors.Ink,
+            )
+        }
         Spacer(Modifier.height(9.dp))
         WeekStrip(
             days = state.days,
@@ -122,6 +140,7 @@ fun ActivityScreen(
             onDateSelected = onDateSelected,
             onPreviousWeek = onPreviousWeek,
             onNextWeek = onNextWeek,
+            canGoToPreviousWeek = state.canGoToPreviousWeek,
         )
         Spacer(Modifier.height(28.dp))
         Text(
@@ -470,6 +489,7 @@ private fun ActivityScreenPreview() {
             onWorkoutClick = {},
             onOpenSchedule = {},
             onGymsClick = {},
+            onOpenReview = {},
         )
     }
 }
@@ -488,6 +508,7 @@ private fun ActivityOtherDayPreview() {
             onWorkoutClick = {},
             onOpenSchedule = {},
             onGymsClick = {},
+            onOpenReview = {},
         )
     }
 }

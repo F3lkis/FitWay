@@ -25,6 +25,16 @@ class ActivityUiStateTest {
     }
 
     @Test
+    fun calendarStopsAtTheFirstWeekOfTheKeptHistory() {
+        assertEquals(true, activityUiState(today, today, week, waterCups = 0, profile = UserProfile()).canGoToPreviousWeek)
+        val firstKeptWeek = (0L..6L).map { offset ->
+            DayPlan.of(weekStart(LocalDate.of(2026, 10, 1)).plusDays(offset), emptyList(), emptyList())
+        }
+        val october = activityUiState(LocalDate.of(2026, 10, 1), today, firstKeptWeek, waterCups = 0, profile = UserProfile())
+        assertEquals(false, october.canGoToPreviousWeek)
+    }
+
+    @Test
     fun otherDaysDoNotStartAWorkoutThatWouldBeRecordedAsToday() {
         val tomorrow = activityUiState(today.plusDays(1), today, week, waterCups = 0, profile = UserProfile())
         assertNull(tomorrow.nextWorkoutId)

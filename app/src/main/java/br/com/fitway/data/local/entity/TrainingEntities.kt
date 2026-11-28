@@ -26,6 +26,28 @@ data class ScheduleEntity(
     @ColumnInfo(name = "workout_id") val workoutId: Long,
     @ColumnInfo(name = "epoch_day") val epochDay: Long,
     @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "weekly_plan_id") val weeklyPlanId: Long? = null,
+)
+
+@Entity(
+    tableName = "weekly_plans",
+    foreignKeys = [
+        ForeignKey(
+            entity = WorkoutEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["workout_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["workout_id", "day_of_week"], unique = true)],
+)
+data class WeeklyPlanEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "workout_id") val workoutId: Long,
+    @ColumnInfo(name = "day_of_week") val dayOfWeek: Int,
+    @ColumnInfo(name = "start_epoch_day") val startEpochDay: Long,
+    @ColumnInfo(name = "generated_until") val generatedUntil: Long,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
 )
 
 data class ScheduleWithWorkout(

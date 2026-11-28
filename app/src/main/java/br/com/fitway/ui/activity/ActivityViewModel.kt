@@ -12,6 +12,7 @@ import br.com.fitway.domain.model.TrainingEnvironment
 import br.com.fitway.domain.model.UserProfile
 import br.com.fitway.ui.common.appContainer
 import br.com.fitway.ui.components.CalendarDayUi
+import br.com.fitway.ui.components.canGoBeforeWeekOf
 import br.com.fitway.ui.components.weekStart
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
@@ -46,7 +47,9 @@ class ActivityViewModel(
         savedState[KEY_DATE] = date.toEpochDay()
     }
 
-    fun previousWeek() = selectDate(currentDate.minusWeeks(1))
+    fun previousWeek() {
+        if (canGoBeforeWeekOf(currentDate, training.today())) selectDate(currentDate.minusWeeks(1))
+    }
 
     fun nextWeek() = selectDate(currentDate.plusWeeks(1))
 
@@ -94,5 +97,6 @@ fun activityUiState(
         },
         dayProgress = day.scheduleProgress,
         nextWorkoutId = day.nextPending?.workout?.id?.takeIf { selectedDate == today },
+        canGoToPreviousWeek = canGoBeforeWeekOf(selectedDate, today),
     )
 }

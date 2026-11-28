@@ -3,6 +3,7 @@ package br.com.fitway.data
 import br.com.fitway.data.local.entity.ExerciseEntity
 import br.com.fitway.data.local.entity.ProfileEntity
 import br.com.fitway.data.local.entity.SessionEntity
+import br.com.fitway.data.local.entity.WeeklyPlanEntity
 import br.com.fitway.data.local.entity.WorkoutEntity
 import br.com.fitway.data.local.entity.WorkoutWithExercises
 import br.com.fitway.data.remote.GymDto
@@ -14,8 +15,10 @@ import br.com.fitway.domain.model.GoogleAccount
 import br.com.fitway.domain.model.Gym
 import br.com.fitway.domain.model.Professional
 import br.com.fitway.domain.model.UserProfile
+import br.com.fitway.domain.model.WeeklyPlan
 import br.com.fitway.domain.model.Workout
 import br.com.fitway.domain.model.WorkoutSession
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 fun WorkoutWithExercises.toDomain(): Workout = Workout(
@@ -151,10 +154,18 @@ fun ProfileEntity.toDomain(): UserProfile = UserProfile(
     onboardingDone = onboardingDone,
     remindersEnabled = remindersEnabled,
     reminderMinutes = reminderMinutes,
+    localName = if (email == null) name else "",
+)
+
+fun WeeklyPlanEntity.toDomain(): WeeklyPlan = WeeklyPlan(
+    id = id,
+    workoutId = workoutId,
+    dayOfWeek = DayOfWeek.of(dayOfWeek),
+    startDate = LocalDate.ofEpochDay(startEpochDay),
 )
 
 fun UserProfile.toEntity(): ProfileEntity = ProfileEntity(
-    name = account?.name.orEmpty(),
+    name = displayName,
     preferredEnvironment = preferredEnvironment,
     waterGoal = waterGoal,
     onboardingDone = onboardingDone,

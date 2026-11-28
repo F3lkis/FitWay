@@ -2,12 +2,14 @@ package br.com.fitway.ui
 
 import android.app.AlarmManager
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import br.com.fitway.AppContainer
 import br.com.fitway.FakeGoogleSignIn
 import br.com.fitway.TestApp
@@ -20,13 +22,16 @@ import br.com.fitway.ui.navigation.FitWayApp
 import br.com.fitway.ui.navigation.FitWayRoot
 import br.com.fitway.ui.navigation.HomeRoute
 import br.com.fitway.ui.navigation.ProfileTabRoute
+import br.com.fitway.ui.navigation.ScheduleRoute
 import br.com.fitway.ui.navigation.WorkoutDetailRoute
 import br.com.fitway.ui.theme.FitWayTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +39,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w390dp-h844dp-xxhdpi")
@@ -65,9 +71,11 @@ class FitWayAppTest {
         }
     }
 
-    private fun todayTitles(): List<String> = runBlocking {
-        container.trainingRepository.observeDay(TestApp.TODAY).first().scheduled.map { it.workout.title }
+    private fun titlesOn(date: LocalDate): List<String> = runBlocking {
+        container.trainingRepository.observeDay(date).first().scheduled.map { it.workout.title }
     }
+
+    private fun todayTitles(): List<String> = titlesOn(TestApp.TODAY)
 
     @Test
     fun onboardingIsShownOnceAndOpensHome() {
@@ -87,6 +95,7 @@ class FitWayAppTest {
         start { HomeRoute }
         waitForText("100 Flexões")
         composeRule.onNodeWithText("20 Agachamentos").assertExists()
+        composeRule.onNodeWithText("Bom dia!").assertExists()
 
         composeRule.onNodeWithContentDescription("Pesquisar").performClick()
         waitForText("Melhor para Você")
@@ -173,7 +182,7 @@ class FitWayAppTest {
         composeRule.onNodeWithContentDescription("Adicionar Bíceps").performScrollTo().performClick()
         eventually { "Bíceps" in todayTitles() }
 
-        composeRule.onNodeWithContentDescription("Voltar").performClick()
+        composeRule.onNodeWithContentDescription("Voltar").performScrollTo().performClick()
         waitForText("192 roscas")
     }
 
@@ -224,10 +233,115 @@ class FitWayAppTest {
         composeRule.onNodeWithContentDescription("Perfil").performClick()
         waitForText("Sair da conta")
         composeRule.onNodeWithText("Sair da conta").performClick()
-        waitForText("Entrar com Google")
+        waitForText("Vamos personalizar seus treinos")
         assertEquals(1, google.signOutCalls)
-        composeRule.onNodeWithContentDescription("Home").performClick()
-        waitForText("Boas-vindas!")
+        assertFalse(runBlocking { container.trainingRepository.profile() }.isIdentified)
+        composeRule.onNodeWithContentDescription("Home").assertDoesNotExist()
+    }
+
+    @Test
+    fun loginIsRequiredAtStartAndHomeGreetsByName() {
+        val google = FakeGoogleSignIn(GoogleSignInResult.Success(GoogleAccount("Maria Souza", "maria@example.com")))
+        container = TestApp.install(account = null, googleSignIn = google)
+        composeRule.setContent { FitWayTheme { FitWayRoot() } }
+
+        waitForText("Vamos personalizar seus treinos")
+        composeRule.onNodeWithContentDescription("Home").assertDoesNotExist()
+        composeRule.onNodeWithText("Entrar com Google").performClick()
+
+        waitForText("Maria Souza")
+        composeRule.onNodeWithText("Bom dia!").assertExists()
+        composeRule.onNodeWithText("Home").assertIsSelected()
+    }
+
+    @Test
+    fun onboardingLeadsToLoginWhenThereIsNoAccount() {
+        container = TestApp.install(onboardingDone = false, account = null)
+        composeRule.setContent { FitWayTheme { FitWayRoot() } }
+
+        waitForText("Comece já")
+        composeRule.onNodeWithText("Comece já").performClick()
+        waitForText("Vamos personalizar seus treinos")
+    }
+
+    @Test
+    fun withoutGoogleTheUserContinuesWithTheirName() {
+        container = TestApp.install(account = null, googleSignIn = FakeGoogleSignIn(GoogleSignInResult.NotConfigured))
+        composeRule.setContent { FitWayTheme { FitWayRoot() } }
+
+        waitForText("Entrar com Google")
+        composeRule.onNodeWithText("Sem conta Google?").assertDoesNotExist()
+        composeRule.onNodeWithText("Entrar com Google").performClick()
+
+        waitForText("Sem conta Google?")
+        composeRule.onNode(hasSetTextAction()).performTextInput("  Ana   Lima ")
+        composeRule.onNodeWithText("Continuar").performScrollTo().performClick()
+
+        waitForText("Ana Lima")
+        composeRule.onNodeWithText("Bom dia!").assertExists()
+        assertEquals("Ana Lima", runBlocking { container.trainingRepository.profile() }.displayName)
+        assertEquals(null, runBlocking { container.trainingRepository.profile() }.account)
+    }
+
+    @Test
+    fun cancellingGoogleKeepsTheLoginWithoutTheNameOption() {
+        container = TestApp.install(account = null, googleSignIn = FakeGoogleSignIn(GoogleSignInResult.Cancelled))
+        composeRule.setContent { FitWayTheme { FitWayRoot() } }
+
+        waitForText("Entrar com Google")
+        composeRule.onNodeWithText("Entrar com Google").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Sem conta Google?").assertDoesNotExist()
+        composeRule.onNodeWithText("Vamos personalizar seus treinos").assertExists()
+    }
+
+    @Test
+    fun withoutAGoogleClientIdTheNameOptionShowsRightAway() {
+        val google = FakeGoogleSignIn(GoogleSignInResult.NotConfigured, isConfigured = false)
+        container = TestApp.install(account = null, googleSignIn = google)
+        composeRule.setContent { FitWayTheme { FitWayRoot() } }
+
+        waitForText("Sem conta Google?")
+    }
+
+    @Test
+    fun weeklySchedulingRepeatsTheWorkoutAndCanBeStopped() {
+        start { ScheduleRoute(TestApp.TODAY.toEpochDay()) }
+        waitForText("Repetir toda terça-feira")
+        composeRule.onNodeWithText("Repetir toda terça-feira").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Adicionar Bíceps").performScrollTo().performClick()
+
+        eventually { "Bíceps" in todayTitles() }
+        assertTrue("Bíceps" in titlesOn(TestApp.TODAY.plusWeeks(1)))
+        assertTrue("Bíceps" in titlesOn(TestApp.TODAY.plusWeeks(9)))
+        assertFalse("Bíceps" in titlesOn(TestApp.TODAY.plusDays(1)))
+
+        waitForText("Toda semana")
+        composeRule.onNodeWithContentDescription("Remover Bíceps").performScrollTo().performClick()
+        waitForText("Parar de repetir")
+        composeRule.onNodeWithText("Parar de repetir").performClick()
+
+        eventually { "Bíceps" !in todayTitles() }
+        assertFalse("Bíceps" in titlesOn(TestApp.TODAY.plusWeeks(1)))
+        assertFalse("Bíceps" in titlesOn(TestApp.TODAY.plusWeeks(12)))
+    }
+
+    @Test
+    fun monthlyReviewOpensFromActivityAndShowsTheMonth() {
+        start { ActivityTabRoute }
+        runBlocking {
+            val training = container.trainingRepository
+            val pushups = training.observeDay(TestApp.TODAY).first().scheduled.first { it.workout.title == "Flexões" }.workout
+            training.recordSession(pushups, pushups.totalSteps, pushups.totalSteps, pushups.totalSteps, 600, 0)
+        }
+        waitForText("Resumo do mês")
+        composeRule.onNodeWithText("Resumo do mês").performClick()
+
+        waitForText("Seu novembro no FitWay")
+        composeRule.onNodeWithText("João, este é o seu mês").assertExists()
+        composeRule.onNodeWithText("Próximo").performClick()
+        waitForText("Treinos concluídos")
+        composeRule.onNodeWithText("em 1 dia de treino").assertExists()
     }
 
     @Test
