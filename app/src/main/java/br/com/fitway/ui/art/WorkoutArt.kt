@@ -76,6 +76,14 @@ object WorkoutArt {
         "warmup_back" to Art(R.drawable.img_warmup_back, mapOf(crop(ArtSlot.Warmup, -9f, -24f, 94f, 94f))),
         "jumping_jacks" to Art(R.drawable.img_jumping_jacks, mapOf(crop(ArtSlot.Round, -8f, -1f, 90f, 60f))),
         "squats" to Art(R.drawable.img_round_squats, mapOf(crop(ArtSlot.Round, -42f, -5f, 129f, 72f))),
+        "senior_gym" to Art(R.drawable.img_senior_gym),
+        "senior_home" to Art(R.drawable.img_senior_home),
+        "outdoor_circuit" to Art(R.drawable.img_outdoor_circuit),
+        "home_strength" to Art(R.drawable.img_home_strength),
+        "warmup_pretraining" to Art(R.drawable.img_warmup_pretraining),
+        "warmup_quick" to Art(R.drawable.img_warmup_quick),
+        "warmup_full_body" to Art(R.drawable.img_warmup_full_body),
+        "challenge_climber" to Art(R.drawable.img_challenge_climber),
     )
 
     val keys: List<String> get() = registry.keys.toList()

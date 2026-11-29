@@ -143,8 +143,7 @@ git commit -m "Implementa o login com Google e o login pelo nome"
 git checkout origin/master -- app/src/main/java/br/com/fitway/ui/profile app/src/main/java/br/com/fitway/reminders app/src/test/java/br/com/fitway/reminders docs/revisoes/03-perfil-login-lembretes.md
 git commit -m "Implementa o Perfil e os lembretes diários"
 
-git checkout origin/master -- README.md docs/README.md docs/views docs/loja docs/guia-do-codigo.md docs/publicar-na-play-store.md docs/plano-de-commits.md
-git commit -m "Documenta o projeto, o código e a publicação na Play Store"
+git checkout origin/master -- README.md docs/README.md docs/views docs/loja docs/guia-do-codigo.md docs/publicar-na-play-store.md docs/plano-de-commits.mdgit commit -m "Documenta o projeto, o código e a publicação na Play Store"
 
 git push
 ```

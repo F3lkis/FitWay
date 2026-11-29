@@ -266,7 +266,7 @@ object WorkoutCatalog {
             calories = 160,
             rounds = 3,
             goal = "3 séries de 8 exercícios",
-            imageKey = "gym",
+            imageKey = "senior_gym",
             exercises = listOf(
                 reps("Agachamento no banco", 12, "squat_gym", rest = 60),
                 reps("Leg press horizontal", 12, "squat_gym", rest = 60),
@@ -290,7 +290,7 @@ object WorkoutCatalog {
             calories = 90,
             rounds = 3,
             goal = "3 séries de 5 exercícios",
-            imageKey = "plank_home",
+            imageKey = "senior_home",
             exercises = listOf(
                 reps("Sentar e levantar da cadeira", 10, "squats", rest = 70),
                 reps("Elevação de panturrilha", 12, "warmup_legs", rest = 70),
@@ -310,7 +310,7 @@ object WorkoutCatalog {
             calories = 300,
             rounds = 3,
             goal = "3 rodadas",
-            imageKey = "legs",
+            imageKey = "outdoor_circuit",
             exercises = listOf(
                 timed("Corrida leve", 180, "legs", rest = 20),
                 reps("Agachamento", 15, "squats", rest = 20),
@@ -333,7 +333,7 @@ object WorkoutCatalog {
             calories = 220,
             rounds = 4,
             goal = "4 rodadas",
-            imageKey = "pushups",
+            imageKey = "home_strength",
             exercises = listOf(
                 reps("Agachamento", 15, "squats", rest = 30),
                 reps("Flexões", 12, "pushups", rest = 30),
@@ -354,7 +354,7 @@ object WorkoutCatalog {
             durationMinutes = 15,
             calories = 80,
             goal = "11 movimentos",
-            imageKey = "jumping_jacks",
+            imageKey = "warmup_pretraining",
             exercises = listOf(
                 timed("Rotações articulares", 120, "warmup_back", rest = 5),
                 timed("Joelhos ao peito", 60, "warmup_legs", rest = 5),
@@ -380,7 +380,7 @@ object WorkoutCatalog {
             durationMinutes = 6,
             calories = 30,
             goal = "9 movimentos",
-            imageKey = "squats",
+            imageKey = "warmup_quick",
             exercises = listOf(
                 timed("Círculos com os braços", 30, "warmup_back", rest = 5),
                 timed("Círculos com o quadril", 30, "warmup_back", rest = 5),
@@ -404,7 +404,7 @@ object WorkoutCatalog {
             durationMinutes = 10,
             calories = 60,
             goal = "9 movimentos",
-            imageKey = "legs",
+            imageKey = "warmup_full_body",
             exercises = listOf(
                 reps("Polichinelo", 50, "jumping_jacks", rest = 10),
                 reps("Agachamento", 20, "squats", rest = 10),
@@ -428,7 +428,7 @@ object WorkoutCatalog {
             durationMinutes = 5,
             calories = 60,
             goal = "5 minutos",
-            imageKey = "plank",
+            imageKey = "challenge_climber",
             exercises = listOf(timed("Alpinista", 30, "plank", rest = 15)),
         ),
     )
